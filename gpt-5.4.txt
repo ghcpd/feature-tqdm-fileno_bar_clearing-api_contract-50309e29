@@ -1,0 +1,2145 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `be57d947-16f2-4b3c-a017-89055a89e446`  
+> - **Started:** 4/20/2026, 7:41:33 AM  
+> - **Duration:** 3m 28s  
+> - **Exported:** 4/20/2026, 7:45:01 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_0bb769c8.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task brief and a quick repo snapshot first so I can act on the exact instructions.
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_0bb769c8.txt.**
+
+/tmp/prompt_0bb769c8.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: tqdm/tqdm
+7. - Local repo: /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo  (read & edit files here)
+8. - Docker container: bugbash-a0e9b1ff  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Progress bar text gets jumbled when printing messages alongside the bar
+12. 
+13. After upgrading tqdm to the latest version, I'm seeing garbled output when I print messages while a progress bar is running. The progress bar text is no longer being properly cleared and redrawn — instead, the printed text just gets mashed together with the bar on the same line.
+14. 
+15. Previously this worked fine. I'd have a progress bar tracking some long-running work, and periodically I'd print status messages. The bar would momentarily disappear, the message would appear cleanly, and then the bar would redraw below it. Now the bar just stays put and the message text collides with it visually.
+16. 
+17. This seems to happen specifically when my progress bar is writing to stderr and I'm printing messages to stdout (which is the typical setup in my pipeline). If I force both to the same stream it kind of works, but that's not how I've been using it and it used to be fine.
+18. 
+19. I noticed this after updating a few packages in my environment so it's possible some dependency changed something? I'm on Python 3.8 on Linux. Maybe it's something to do with how the terminal is being detected? Like maybe tqdm thinks it's not in a real terminal anymore and skips redrawing? I'm running this in a normal terminal emulator (gnome-terminal), nothing fancy.
+20. 
+21. The downstream impact is that the logs from my data processing pipeline are now unreadable — bar fragments mixed in with my status messages. My users are complaining the output looks broken.
+22. 
+23. Would appreciate any pointers. Happy to provide more details about my environment if that helps narrow it down.
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-a0e9b1ff bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-a0e9b1ff bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_write -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-a0e9b1ff bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_write -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `bash`
+
+**Check git status**
+
+$ git --no-pager status --short && echo '---' && git --no-pager branch --show-current
+
+```
+?? final_prompt.txt
+---
+main
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### 💬 Copilot
+
+I’ve got the bug brief. Next I’m tracing how tqdm clears and redraws bars around external writes, especially across stdout/stderr.
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "external_write_mode|write\\(|status_printer|stderr|stdout|isatty|fileno",
+  "path": "/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (21.5 KB). Saved to: /tmp/copilot-tool-output-1776670924843-zgkeso.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/rich.py:74:    # TODO: @classmethod: write()?
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py:165:    Change only `.write()` of the wrapped object by encoding the passed
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py:166:    value and passing the result to the wrapped object's `.write()` met
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py.**
+
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py (lines 1-320)
+
+<details>
+<summary>320 lines</summary>
+
+```
+1. """
+2. Customisable progressbar decorator for iterators.
+3. Includes a default `range` iterator printing to `stderr`.
+4. 
+5. Usage:
+6. >>> from tqdm import trange, tqdm
+7. >>> for i in trange(10):
+8. ...     ...
+9. """
+10. import sys
+11. from collections import OrderedDict, defaultdict
+12. from contextlib import contextmanager
+13. from datetime import datetime, timedelta, timezone
+14. from numbers import Number
+15. from time import time
+16. from warnings import warn
+17. from weakref import WeakSet
+18. 
+19. from ._monitor import TMonitor
+20. from .utils import (
+21.     CallbackIOWrapper, Comparable, DisableOnWriteError, FormatReplace, SimpleTextIOWrapper,
+22.     _is_ascii, _screen_shape_wrapper, _supports_unicode, _term_move_up, disp_len, disp_trim,
+23.     envwrap)
+24. 
+25. __author__ = "https://github.com/tqdm/tqdm#contributions"
+26. __all__ = ['tqdm', 'trange',
+27.            'TqdmTypeError', 'TqdmKeyError', 'TqdmWarning',
+28.            'TqdmExperimentalWarning', 'TqdmDeprecationWarning',
+29.            'TqdmMonitorWarning']
+30. 
+31. 
+32. class TqdmTypeError(TypeError):
+33.     pass
+34. 
+35. 
+36. class TqdmKeyError(KeyError):
+37.     pass
+38. 
+39. 
+40. class TqdmWarning(Warning):
+41.     """base class for all tqdm warnings.
+42. 
+43.     Used for non-external-code-breaking errors, such as garbled printing.
+44.     """
+45.     def __init__(self, msg, fp_write=None):  # noqa: B042
+46.         if fp_write is not None:
+47.             fp_write("\n" + self.__class__.__name__ + ": " + str(msg).rstrip() + '\n')
+48.         else:
+49.             super().__init__(msg)
+50. 
+51. 
+52. class TqdmExperimentalWarning(TqdmWarning, FutureWarning):
+53.     """beta feature, unstable API and behaviour"""
+54.     pass
+55. 
+56. 
+57. class TqdmDeprecationWarning(TqdmWarning, DeprecationWarning):
+58.     # not suppressed if raised
+59.     pass
+60. 
+61. 
+62. class TqdmMonitorWarning(TqdmWarning, RuntimeWarning):
+63.     """tqdm monitor errors which do not affect external functionality"""
+64.     pass
+65. 
+66. 
+67. def TRLock(*args, **kwargs):
+68.     """threading RLock"""
+69.     try:
+70.         from threading import RLock
+71.         return RLock(*args, **kwargs)
+72.     except (ImportError, OSError):  # pragma: no cover
+73.         pass
+74. 
+75. 
+76. class TqdmDefaultWriteLock:
+77.     """
+78.     Provide a default write lock for thread and multiprocessing safety.
+79.     Works only on platforms supporting `fork` (so Windows is excluded).
+80.     You must initialise a `tqdm` or `TqdmDefaultWriteLock` instance
+81.     before forking in order for the write lock to work.
+82.     On Windows, you need to supply the lock from the parent to the children as
+83.     an argument to joblib or the parallelism lib you use.
+84.     """
+85.     # global thread lock so no setup required for multithreading.
+86.     # NB: Do not create multiprocessing lock as it sets the multiprocessing
+87.     # context, disallowing `spawn()`/`forkserver()`
+88.     th_lock = TRLock()
+89. 
+90.     def __init__(self):
+91.         # Create global parallelism locks to avoid racing issues with parallel
+92.         # bars works only if fork available (Linux/MacOSX, but not Windows)
+93.         cls = type(self)
+94.         root_lock = cls.th_lock
+95.         if root_lock is not None:
+96.             root_lock.acquire()
+97.         cls.create_mp_lock()
+98.         self.locks = [lk for lk in [cls.mp_lock, cls.th_lock] if lk is not None]
+99.         if root_lock is not None:
+100.             root_lock.release()
+101. 
+102.     def acquire(self, *a, **k):
+103.         for lock in self.locks:
+104.             lock.acquire(*a, **k)
+105. 
+106.     def release(self):
+107.         for lock in self.locks[::-1]:  # Release in inverse order of acquisition
+108.             lock.release()
+109. 
+110.     def __enter__(self):
+111.         self.acquire()
+112. 
+113.     def __exit__(self, *exc):
+114.         self.release()
+115. 
+116.     @classmethod
+117.     def create_mp_lock(cls):
+118.         if not hasattr(cls, 'mp_lock'):
+119.             try:
+120.                 from multiprocessing import RLock
+121.                 cls.mp_lock = RLock()
+122.             except (ImportError, OSError):  # pragma: no cover
+123.                 cls.mp_lock = None
+124. 
+125.     @classmethod
+126.     def create_th_lock(cls):
+127.         assert hasattr(cls, 'th_lock')
+128.         warn("create_th_lock not needed anymore", TqdmDeprecationWarning, stacklevel=2)
+129. 
+130. 
+131. class Bar:
+132.     """
+133.     `str.format`-able bar with format specifiers: `[width][type]`
+134. 
+135.     - `width`
+136.       + unspecified (default): use `self.default_len`
+137.       + `int >= 0`: overrides `self.default_len`
+138.       + `int < 0`: subtract from `self.default_len`
+139.     - `type`
+140.       + `a`: ascii (`charset=self.ASCII` override)
+141.       + `u`: unicode (`charset=self.UTF` override)
+142.       + `b`: blank (`charset="  "` override)
+143.     """
+144.     ASCII = " 123456789#"
+145.     UTF = " " + ''.join(map(chr, range(0x258F, 0x2587, -1)))
+146.     BLANK = "  "
+147.     COLOUR_RESET = '\x1b[0m'
+148.     COLOUR_RGB = '\x1b[38;2;%d;%d;%dm'
+149.     COLOURS = {'BLACK': '\x1b[30m', 'RED': '\x1b[31m', 'GREEN': '\x1b[32m',
+150.                'YELLOW': '\x1b[33m', 'BLUE': '\x1b[34m', 'MAGENTA': '\x1b[35m',
+151.                'CYAN': '\x1b[36m', 'WHITE': '\x1b[37m'}
+152. 
+153.     def __init__(self, frac, default_len=10, charset=UTF, colour=None):
+154.         if not 0 <= frac <= 1:
+155.             warn("clamping frac to range [0, 1]", TqdmWarning, stacklevel=2)
+156.             frac = max(0, min(1, frac))
+157.         assert default_len > 0
+158.         self.frac = frac
+159.         self.default_len = default_len
+160.         self.charset = charset
+161.         self.colour = colour
+162. 
+163.     @property
+164.     def colour(self):
+165.         return self._colour
+166. 
+167.     @colour.setter
+168.     def colour(self, value):
+169.         if not value:
+170.             self._colour = None
+171.             return
+172.         try:
+173.             if value.upper() in self.COLOURS:
+174.                 self._colour = self.COLOURS[value.upper()]
+175.             elif value[0] == '#' and len(value) == 7:
+176.                 self._colour = self.COLOUR_RGB % tuple(
+177.                     int(i, 16) for i in (value[1:3], value[3:5], value[5:7]))
+178.             else:
+179.                 raise KeyError
+180.         except (KeyError, AttributeError):
+181.             warn(f"Unknown colour ({value}); valid choices:"
+182.                  f" [hex (#00ff00), {', '.join(self.COLOURS)}]", TqdmWarning, stacklevel=2)
+183.             self._colour = None
+184. 
+185.     def __format__(self, format_spec):
+186.         if format_spec:
+187.             _type = format_spec[-1].lower()
+188.             try:
+189.                 charset = {'a': self.ASCII, 'u': self.UTF, 'b': self.BLANK}[_type]
+190.             except KeyError:
+191.                 charset = self.charset
+192.             else:
+193.                 format_spec = format_spec[:-1]
+194.             if format_spec:
+195.                 N_BARS = int(format_spec)
+196.                 if N_BARS < 0:
+197.                     N_BARS += self.default_len
+198.             else:
+199.                 N_BARS = self.default_len
+200.         else:
+201.             charset = self.charset
+202.             N_BARS = self.default_len
+203. 
+204.         nsyms = len(charset) - 1
+205.         bar_length, frac_bar_length = divmod(int(self.frac * N_BARS * nsyms), nsyms)
+206. 
+207.         res = charset[-1] * bar_length
+208.         if bar_length < N_BARS:  # whitespace padding
+209.             res = res + charset[frac_bar_length] + charset[0] * (N_BARS - bar_length - 1)
+210.         return self.colour + res + self.COLOUR_RESET if self.colour else res
+211. 
+212. 
+213. class EMA:
+214.     """
+215.     Exponential moving average: smoothing to give progressively lower
+216.     weights to older values.
+217. 
+218.     Parameters
+219.     ----------
+220.     smoothing  : float, optional
+221.         Smoothing factor in range [0, 1], [default: 0.3].
+222.         Increase to give more weight to recent values.
+223.         Ranges from 0 (yields old value) to 1 (yields new value).
+224.     """
+225.     def __init__(self, smoothing=0.3):
+226.         self.alpha = smoothing
+227.         self.last = 0
+228.         self.calls = 0
+229. 
+230.     def __call__(self, x=None):
+231.         """
+232.         Parameters
+233.         ----------
+234.         x  : float
+235.             New value to include in EMA.
+236.         """
+237.         beta = 1 - self.alpha
+238.         if x is not None:
+239.             self.last = self.alpha * x + beta * self.last
+240.             self.calls += 1
+241.         return self.last / (1 - beta ** self.calls) if self.calls else self.last
+242. 
+243. 
+244. class tqdm(Comparable):
+245.     """
+246.     Decorate an iterable object, returning an iterator which acts exactly
+247.     like the original iterable, but prints a dynamically updating
+248.     progressbar every time a value is requested.
+249. 
+250.     Parameters
+251.     ----------
+252.     iterable  : iterable, optional
+253.         Iterable to decorate with a progressbar.
+254.         Leave blank to manually manage the updates.
+255.     desc  : str, optional
+256.         Prefix for the progressbar.
+257.     total  : int or float, optional
+258.         The number of expected iterations. If unspecified,
+259.         len(iterable) is used if possible. If float("inf") or as a last
+260.         resort, only basic progress statistics are displayed
+261.         (no ETA, no progressbar).
+262.         If `gui` is True and this parameter needs subsequent updating,
+263.         specify an initial arbitrary large positive number,
+264.         e.g. 9e9.
+265.     leave  : bool, optional
+266.         If [default: True], keeps all traces of the progressbar
+267.         upon termination of iteration.
+268.         If `None`, will leave only if `position` is `0`.
+269.     file  : `io.TextIOWrapper` or `io.StringIO`, optional
+270.         Specifies where to output the progress messages
+271.         (default: sys.stderr). Uses `file.write(str)` and `file.flush()`
+272.         methods.  For encoding, see `write_bytes`.
+273.     ncols  : int, optional
+274.         The width of the entire output message. If specified,
+275.         dynamically resizes the progressbar to stay within this bound.
+276.         If unspecified, attempts to use environment width. The
+277.         fallback is a meter width of 10 and no limit for the counter and
+278.         statistics. If 0, will not print any meter (only stats).
+279.     mininterval  : float, optional
+280.         Minimum progress display update interval [default: 0.1] seconds.
+281.     maxinterval  : float, optional
+282.         Maximum progress display update interval [default: 10] seconds.
+283.         Automatically adjusts `miniters` to correspond to `mininterval`
+284.         after long display update lag. Only works if `dynamic_miniters`
+285.         or monitor thread is enabled.
+286.     miniters  : int or float, optional
+287.         Minimum progress display update interval, in iterations.
+288.         If 0 and `dynamic_miniters`, will automatically adjust to equal
+289.         `mininterval` (more CPU efficient, good for tight loops).
+290.         If > 0, will skip display of specified number of iterations.
+291.         Tweak this and `mininterval` to get very efficient loops.
+292.         If your progress is erratic with both fast and slow iterations
+293.         (network, skipping items, etc) you should set miniters=1.
+294.     ascii  : bool or str, optional
+295.         If unspecified or False, use unicode (smooth blocks) to fill
+296.         the meter. The fallback is to use ASCII characters " 123456789#".
+297.     disable  : bool, optional
+298.         Whether to disable the entire progressbar wrapper
+299.         [default: False]. If set to None, disable on non-TTY.
+300.     unit  : str, optional
+301.         String that will be used to define the unit of each iteration
+302.         [default: it].
+303.     unit_scale  : bool or int or float, optional
+304.         If 1 or True, the number of iterations will be reduced/scaled
+305.         automatically and a metric prefix following the
+306.         International System of Units standard will be added
+307.         (kilo, mega, etc.) [default: False]. If any other non-zero
+308.         number, will scale `total` and `n`.
+309.     dynamic_ncols  : bool, optional
+310.         If set, constantly alters `ncols` and `nrows` to the
+311.         environment (allowing for window resizes) [default: False].
+312.     smoothing  : float, optional
+313.         Exponential moving average smoothing factor for speed estimates
+314.         (ignored in GUI mode). Ranges from 0 (average speed) to 1
+315.         (current/instantaneous speed) [default: 0.3].
+316.     bar_format  : str, optional
+317.         Specify a custom bar string formatting. May impact performance.
+318.         [default: '{l_bar}{bar}{r_bar}'], where
+319.         l_bar='{desc}: {percentage:3.0f}%|' and
+320.         r_bar='| {n_fmt}/{total_fmt} [{elapsed}<{remaining}, '
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py.**
+
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+````
+1. """
+2. General helpers required for `tqdm.std`.
+3. """
+4. import os
+5. import re
+6. import sys
+7. from functools import partial, partialmethod, wraps
+8. from inspect import signature
+9. # TODO consider using wcswidth third-party package for 0-width characters
+10. from unicodedata import east_asian_width
+11. from warnings import warn
+12. from weakref import proxy
+13. 
+14. _range, _unich, _unicode, _basestring = range, chr, str, str
+15. CUR_OS = sys.platform
+16. IS_WIN = any(CUR_OS.startswith(i) for i in ['win32', 'cygwin'])
+17. IS_NIX = any(CUR_OS.startswith(i) for i in ['aix', 'linux', 'darwin', 'freebsd'])
+18. RE_ANSI = re.compile(r"\x1b\[[;\d]*[A-Za-z]")
+19. 
+20. try:
+21.     if IS_WIN:
+22.         import colorama
+23.     else:
+24.         raise ImportError
+25. except ImportError:
+26.     colorama = None
+27. else:
+28.     try:
+29.         colorama.init(strip=False)
+30.     except TypeError:
+31.         colorama.init()
+32. 
+33. 
+34. def envwrap(prefix, types=None, is_method=False):
+35.     """
+36.     Override parameter defaults via `os.environ[prefix + param_name]`.
+37.     Maps UPPER_CASE env vars map to lower_case param names.
+38.     camelCase isn't supported (because Windows ignores case).
+39. 
+40.     Precedence (highest first):
+41. 
+42.     - call (`foo(a=3)`)
+43.     - environ (`FOO_A=2`)
+44.     - signature (`def foo(a=1)`)
+45. 
+46.     Parameters
+47.     ----------
+48.     prefix  : str
+49.         Env var prefix, e.g. "FOO_"
+50.     types  : dict, optional
+51.         Fallback mappings `{'param_name': type, ...}` if types cannot be
+52.         inferred from function signature.
+53.         Consider using `types=collections.defaultdict(lambda: ast.literal_eval)`.
+54.     is_method  : bool, optional
+55.         Whether to use `functools.partialmethod`. If (default: False) use `functools.partial`.
+56. 
+57.     Examples
+58.     --------
+59.     ```
+60.     $ cat foo.py
+61.     from tqdm.utils import envwrap
+62.     @envwrap("FOO_")
+63.     def test(a=1, b=2, c=3):
+64.         print(f"received: a={a}, b={b}, c={c}")
+65. 
+66.     $ FOO_A=42 FOO_C=1337 python -c 'import foo; foo.test(c=99)'
+67.     received: a=42, b=2, c=99
+68.     ```
+69.     """
+70.     if types is None:
+71.         types = {}
+72.     i = len(prefix)
+73.     env_overrides = {k[i:].lower(): v for k, v in os.environ.items() if k.startswith(prefix)}
+74.     part = partialmethod if is_method else partial
+75. 
+76.     def wrap(func):
+77.         params = signature(func).parameters
+78.         # ignore unknown env vars
+79.         overrides = {k: v for k, v in env_overrides.items() if k in params}
+80.         # infer overrides' `type`s
+81.         for k in overrides:
+82.             param = params[k]
+83.             if param.annotation is not param.empty:  # typehints
+84.                 for typ in getattr(param.annotation, '__args__', (param.annotation,)):
+85.                     try:
+86.                         overrides[k] = typ(overrides[k])
+87.                     except Exception:
+88.                         pass
+89.                     else:
+90.                         break
+91.             elif param.default is not None:  # type of default value
+92.                 overrides[k] = type(param.default)(overrides[k])
+93.             else:
+94.                 try:  # `types` fallback
+95.                     overrides[k] = types[k](overrides[k])
+96.                 except KeyError:  # keep unconverted (`str`)
+97.                     pass
+98.         return part(func, **overrides)
+99.     return wrap
+100. 
+101. 
+102. class FormatReplace:
+103.     """
+104.     >>> a = FormatReplace('something')
+105.     >>> f"{a:5d}"
+106.     'something'
+107.     """  # NOQA: P102
+108.     def __init__(self, replace=''):
+109.         self.replace = replace
+110.         self.format_called = 0
+111. 
+112.     def __format__(self, _):
+113.         self.format_called += 1
+114.         return self.replace
+115. 
+116. 
+117. class Comparable:
+118.     """Assumes child has self._comparable attr/@property"""
+119.     def __lt__(self, other):
+120.         return self._comparable < other._comparable
+121. 
+122.     def __le__(self, other):
+123.         return (self < other) or (self == other)
+124. 
+125.     def __eq__(self, other):
+126.         return self._comparable == other._comparable
+127. 
+128.     def __ne__(self, other):
+129.         return not self == other
+130. 
+131.     def __gt__(self, other):
+132.         return not self <= other
+133. 
+134.     def __ge__(self, other):
+135.         return not self < other
+136. 
+137. 
+138. class ObjectWrapper:
+139.     def __getattr__(self, name):
+140.         return getattr(self._wrapped, name)
+141. 
+142.     def __setattr__(self, name, value):
+143.         return setattr(self._wrapped, name, value)
+144. 
+145.     def wrapper_getattr(self, name):
+146.         """Actual `self.getattr` rather than self._wrapped.getattr"""
+147.         try:
+148.             return object.__getattr__(self, name)
+149.         except AttributeError:  # py2
+150.             return getattr(self, name)
+151. 
+152.     def wrapper_setattr(self, name, value):
+153.         """Actual `self.setattr` rather than self._wrapped.setattr"""
+154.         return object.__setattr__(self, name, value)
+155. 
+156.     def __init__(self, wrapped):
+157.         """
+158.         Thin wrapper around a given object
+159.         """
+160.         self.wrapper_setattr('_wrapped', wrapped)
+161. 
+162. 
+163. class SimpleTextIOWrapper(ObjectWrapper):
+164.     """
+165.     Change only `.write()` of the wrapped object by encoding the passed
+166.     value and passing the result to the wrapped object's `.write()` method.
+167.     """
+168.     # pylint: disable=too-few-public-methods
+169.     def __init__(self, wrapped, encoding):
+170.         super().__init__(wrapped)
+171.         self.wrapper_setattr('encoding', encoding)
+172. 
+173.     def write(self, s):
+174.         """
+175.         Encode `s` and pass to the wrapped object's `.write()` method.
+176.         """
+177.         return self._wrapped.write(s.encode(self.wrapper_getattr('encoding')))
+178. 
+179.     def __eq__(self, other):
+180.         return self._wrapped == getattr(other, '_wrapped', other)
+181. 
+182. 
+183. class DisableOnWriteError(ObjectWrapper):
+184.     """
+185.     Disable the given `tqdm_instance` upon `write()` or `flush()` errors.
+186.     """
+187.     @staticmethod
+188.     def disable_on_exception(tqdm_instance, func):
+189.         """
+190.         Quietly set `tqdm_instance.miniters=inf` if `func` raises `errno=5`.
+191.         """
+192.         tqdm_instance = proxy(tqdm_instance)
+193. 
+194.         def inner(*args, **kwargs):
+195.             try:
+196.                 return func(*args, **kwargs)
+197.             except OSError as e:
+198.                 if e.errno != 5:
+199.                     raise
+200.                 try:
+201.                     tqdm_instance.miniters = float('inf')
+202.                 except ReferenceError:
+203.                     pass
+204.             except ValueError as e:
+205.                 if 'closed' not in str(e):
+206.                     raise
+207.                 try:
+208.                     tqdm_instance.miniters = float('inf')
+209.                 except ReferenceError:
+210.                     pass
+211.         return inner
+212. 
+213.     def __init__(self, wrapped, tqdm_instance):  # noqa: B042
+214.         super().__init__(wrapped)
+215.         if hasattr(wrapped, 'write'):
+216.             self.wrapper_setattr(
+217.                 'write', self.disable_on_exception(tqdm_instance, wrapped.write))
+218.         if hasattr(wrapped, 'flush'):
+219.             self.wrapper_setattr(
+220.                 'flush', self.disable_on_exception(tqdm_instance, wrapped.flush))
+221. 
+222.     def __eq__(self, other):
+223.         return self._wrapped == getattr(other, '_wrapped', other)
+224. 
+225. 
+226. class CallbackIOWrapper(ObjectWrapper):
+227.     def __init__(self, callback, stream, method="read"):
+228.         """
+229.         Wrap a given `file`-like object's `read()` or `write()` to report
+230.         lengths to the given `callback`
+231.         """
+232.         super().__init__(stream)
+233.         func = getattr(stream, method)
+234.         if method == "write":
+235.             @wraps(func)
+236.             def write(data, *args, **kwargs):
+237.                 res = func(data, *args, **kwargs)
+238.                 callback(len(data))
+239.                 return res
+240.             self.wrapper_setattr('write', write)
+241.         elif method == "read":
+242.             @wraps(func)
+243.             def read(*args, **kwargs):
+244.                 data = func(*args, **kwargs)
+245.                 callback(len(data))
+246.                 return data
+247.             self.wrapper_setattr('read', read)
+248.         else:
+249.             raise KeyError("Can only wrap read/write methods")
+250. 
+251. 
+252. def _is_utf(encoding):
+253.     try:
+254.         '\u2588\u2589'.encode(encoding)
+255.     except UnicodeEncodeError:
+256.         return False
+257.     except Exception:
+258.         try:
+259.             return encoding.lower().startswith('utf-') or ('U8' == encoding)
+260.         except Exception:
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### 💬 Copilot
+
+I found the right area in `tqdm/std.py`; now I’m narrowing to the write-mode and display logic instead of trawling the whole module.
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def external_write_mode|@classmethod\\s+def write|external_write_mode\\(|status_printer\\(|fileno\\(|isatty\\(",
+  "path": "/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py",
+  "output_mode": "content",
+  "-n": true,
+  "-C": 4,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>66 lines</summary>
+
+```
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-435-        n = str(n)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-436-        return f if len(f) < len(n) else n
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-437-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-438-    @staticmethod
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py:439:    def status_printer(file):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-440-        """
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-441-        Manage the printing and in-place updating of a line of characters.
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-442-        Note that if the string is longer than a line, then in-place
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-443-        updating may not work (it will print a new line at each refresh).
+--
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-720-        Avoids emitting a duplicate line ending when ``s`` already ends
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-721-        with ``end``, preventing accidental double-newline output.
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-722-        """
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-723-        fp = file if file is not None else sys.stdout
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py:724:        with cls.external_write_mode(file=file, nolock=nolock):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-725-            # Write the message
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-726-            fp.write(s)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-727-            # Skip duplicate ending when content is already terminated
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-728-            if end and not s.endswith(end):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-729-                fp.write(end)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-730-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-731-    @classmethod
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py:732:    def _same_fileno(cls, fp1, fp2):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-733-        """Check if two file-like objects share the same OS file descriptor."""
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-734-        try:
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py:735:            return fp1.fileno() == fp2.fileno()
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-736-        except Exception:
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-737-            return False
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-738-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-739-    @classmethod
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-740-    @contextmanager
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py:741:    def external_write_mode(cls, file=None, nolock=False):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-742-        """
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-743-        Disable tqdm within context and refresh tqdm when exits.
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-744-        Useful when writing to standard output stream
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-745-        """
+--
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-754-                # Clear instance if in the target output file
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-755-                # or if both streams share the same OS file descriptor
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-756-                # (e.g., stdout and stderr connected to the same terminal)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-757-                if hasattr(inst, "start_t") and (
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py:758:                        inst.fp == fp or cls._same_fileno(fp, inst.fp)):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-759-                    inst.clear(nolock=True)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-760-                    inst_cleared.append(inst)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-761-            yield
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-762-            # Force refresh display of bars we cleared
+--
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-983-                file, encoding=getattr(file, 'encoding', None) or 'utf-8')
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-984-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-985-        file = DisableOnWriteError(file, tqdm_instance=self)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-986-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py:987:        if disable is None and hasattr(file, "isatty") and not file.isatty():
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-988-            disable = True
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-989-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-990-        if total is None and iterable is not None:
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-991-            try:
+--
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-1106-            self.pos = self._get_free_pos(self) if position is None else -position
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-1107-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-1108-        if not gui:
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-1109-            # Initialize the screen printer
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py:1110:            self.sp = self.status_printer(self.fp)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-1111-            if delay <= 0:
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-1112-                self.refresh(lock_args=self.lock_args)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-1113-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-1114-        # Init the time counter
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "fp_write|display\\(|clear\\(|refresh\\(|moveto\\(",
+  "path": "/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py",
+  "output_mode": "content",
+  "-n": true,
+  "-C": 3,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Output too large to read at once (25.7 KB). Saved to: /tmp/copilot-tool-output-1776670930727-gmpt1z.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-42-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-43-    Used for non-external-code-breaking errors, such as garbled printing.
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py-44-    """
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py.**
+
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py (lines 439-780)
+
+<details>
+<summary>342 lines</summary>
+
+```
+439.     def status_printer(file):
+440.         """
+441.         Manage the printing and in-place updating of a line of characters.
+442.         Note that if the string is longer than a line, then in-place
+443.         updating may not work (it will print a new line at each refresh).
+444.         """
+445.         fp = file
+446.         fp_flush = getattr(fp, 'flush', lambda: None)  # pragma: no cover
+447.         if fp in (sys.stderr, sys.stdout):
+448.             getattr(sys.stderr, 'flush', lambda: None)()
+449.             getattr(sys.stdout, 'flush', lambda: None)()
+450. 
+451.         def fp_write(s):
+452.             fp.write(str(s))
+453.             fp_flush()
+454. 
+455.         last_len = [0]
+456. 
+457.         def print_status(s):
+458.             len_s = disp_len(s)
+459.             fp_write('\r' + s + (' ' * max(last_len[0] - len_s, 0)))
+460.             last_len[0] = len_s
+461. 
+462.         return print_status
+463. 
+464.     @staticmethod
+465.     def format_meter(n, total, elapsed, ncols=None, prefix='', ascii=False, unit='it',
+466.                      unit_scale=False, rate=None, bar_format=None, postfix=None,
+467.                      unit_divisor=1000, initial=0, colour=None, **extra_kwargs):
+468.         """
+469.         Return a string-based progress bar given some parameters
+470. 
+471.         Parameters
+472.         ----------
+473.         n  : int or float
+474.             Number of finished iterations.
+475.         total  : int or float
+476.             The expected total number of iterations. If meaningless (None),
+477.             only basic progress statistics are displayed (no ETA).
+478.         elapsed  : float
+479.             Number of seconds passed since start.
+480.         ncols  : int, optional
+481.             The width of the entire output message. If specified,
+482.             dynamically resizes `{bar}` to stay within this bound
+483.             [default: None]. If `0`, will not print any bar (only stats).
+484.             The fallback is `{bar:10}`.
+485.         prefix  : str, optional
+486.             Prefix message (included in total width) [default: ''].
+487.             Use as {desc} in bar_format string.
+488.         ascii  : bool, optional or str, optional
+489.             If not set, use unicode (smooth blocks) to fill the meter
+490.             [default: False]. The fallback is to use ASCII characters
+491.             " 123456789#".
+492.         unit  : str, optional
+493.             The iteration unit [default: 'it'].
+494.         unit_scale  : bool or int or float, optional
+495.             If 1 or True, the number of iterations will be printed with an
+496.             appropriate SI metric prefix (k = 10^3, M = 10^6, etc.)
+497.             [default: False]. If any other non-zero number, will scale
+498.             `total` and `n`.
+499.         rate  : float, optional
+500.             Manual override for iteration rate.
+501.             If [default: None], uses n/elapsed.
+502.         bar_format  : str, optional
+503.             Specify a custom bar string formatting. May impact performance.
+504.             [default: '{l_bar}{bar}{r_bar}'], where
+505.             l_bar='{desc}: {percentage:3.0f}%|' and
+506.             r_bar='| {n_fmt}/{total_fmt} [{elapsed}<{remaining}, '
+507.               '{rate_fmt}{postfix}]'
+508.             Possible vars: l_bar, bar, r_bar, n, n_fmt, total, total_fmt,
+509.               percentage, elapsed, elapsed_s, ncols, nrows, desc, unit,
+510.               rate, rate_fmt, rate_noinv, rate_noinv_fmt,
+511.               rate_inv, rate_inv_fmt, postfix, unit_divisor,
+512.               remaining, remaining_s, eta.
+513.             Note that a trailing ": " is automatically removed after {desc}
+514.             if the latter is empty.
+515.         postfix  : *, optional
+516.             Similar to `prefix`, but placed at the end
+517.             (e.g. for additional stats).
+518.             Note: postfix is usually a string (not a dict) for this method,
+519.             and will if possible be set to postfix = ', ' + postfix.
+520.             However other types are supported (#382).
+521.         unit_divisor  : float, optional
+522.             [default: 1000], ignored unless `unit_scale` is True.
+523.         initial  : int or float, optional
+524.             The initial counter value [default: 0].
+525.         colour  : str, optional
+526.             Bar colour (e.g. 'green', '#00ff00').
+527. 
+528.         Returns
+529.         -------
+530.         out  : Formatted meter and stats, ready to display.
+531.         """
+532. 
+533.         # sanity check: total
+534.         if total and n >= (total + 0.5):  # allow float imprecision (#849)
+535.             total = None
+536. 
+537.         # apply custom scale if necessary
+538.         if unit_scale and unit_scale not in (True, 1):
+539.             if total:
+540.                 total *= unit_scale
+541.             n *= unit_scale
+542.             if rate:
+543.                 rate *= unit_scale  # by default rate = self.avg_dn / self.avg_dt
+544.             unit_scale = False
+545. 
+546.         elapsed_str = tqdm.format_interval(elapsed)
+547. 
+548.         # if unspecified, attempt to use rate = average speed
+549.         # (we allow manual override since predicting time is an arcane art)
+550.         if rate is None and elapsed:
+551.             rate = (n - initial) / elapsed
+552.         inv_rate = 1 / rate if rate else None
+553.         format_sizeof = tqdm.format_sizeof
+554.         rate_noinv_fmt = ((format_sizeof(rate) if unit_scale else f'{rate:5.2f}')
+555.                           if rate else '?') + unit + '/s'
+556.         rate_inv_fmt = (
+557.             (format_sizeof(inv_rate) if unit_scale else f'{inv_rate:5.2f}')
+558.             if inv_rate else '?') + 's/' + unit
+559.         rate_fmt = rate_inv_fmt if inv_rate and inv_rate > 1 else rate_noinv_fmt
+560. 
+561.         if unit_scale:
+562.             n_fmt = format_sizeof(n, divisor=unit_divisor)
+563.             total_fmt = format_sizeof(total, divisor=unit_divisor) if total is not None else '?'
+564.         else:
+565.             n_fmt = str(n)
+566.             total_fmt = str(total) if total is not None else '?'
+567. 
+568.         try:
+569.             postfix = ', ' + postfix if postfix else ''
+570.         except TypeError:
+571.             pass
+572. 
+573.         remaining = (total - n) / rate if rate and total else 0
+574.         remaining_str = tqdm.format_interval(remaining) if rate else '?'
+575.         try:
+576.             eta_dt = (datetime.now() + timedelta(seconds=remaining)
+577.                       if rate and total else datetime.fromtimestamp(0, timezone.utc))
+578.         except OverflowError:
+579.             eta_dt = datetime.max
+580. 
+581.         # format the stats displayed to the left and right sides of the bar
+582.         if prefix:
+583.             # old prefix setup work around
+584.             bool_prefix_colon_already = (prefix[-2:] == ": ")
+585.             l_bar = prefix if bool_prefix_colon_already else prefix + ": "
+586.         else:
+587.             l_bar = ''
+588. 
+589.         r_bar = f'| {n_fmt}/{total_fmt} [{elapsed_str}<{remaining_str}, {rate_fmt}{postfix}]'
+590. 
+591.         # Custom bar formatting
+592.         # Populate a dict with all available progress indicators
+593.         format_dict = {
+594.             # slight extension of self.format_dict
+595.             'n': n, 'n_fmt': n_fmt, 'total': total, 'total_fmt': total_fmt,
+596.             'elapsed': elapsed_str, 'elapsed_s': elapsed,
+597.             'ncols': ncols, 'desc': prefix or '', 'unit': unit,
+598.             'rate': inv_rate if inv_rate and inv_rate > 1 else rate,
+599.             'rate_fmt': rate_fmt, 'rate_noinv': rate,
+600.             'rate_noinv_fmt': rate_noinv_fmt, 'rate_inv': inv_rate,
+601.             'rate_inv_fmt': rate_inv_fmt,
+602.             'postfix': postfix, 'unit_divisor': unit_divisor,
+603.             'colour': colour,
+604.             # plus more useful definitions
+605.             'remaining': remaining_str, 'remaining_s': remaining,
+606.             'l_bar': l_bar, 'r_bar': r_bar, 'eta': eta_dt,
+607.             **extra_kwargs}
+608. 
+609.         # total is known: we can predict some stats
+610.         if total:
+611.             # fractional and percentage progress
+612.             frac = n / total
+613.             percentage = frac * 100
+614. 
+615.             l_bar += f'{percentage:3.0f}%|'
+616. 
+617.             if ncols == 0:
+618.                 return l_bar[:-1] + r_bar[1:]
+619. 
+620.             format_dict.update(l_bar=l_bar)
+621.             if bar_format:
+622.                 format_dict.update(percentage=percentage)
+623. 
+624.                 # auto-remove colon for empty `{desc}`
+625.                 if not prefix:
+626.                     bar_format = bar_format.replace("{desc}: ", '')
+627.             else:
+628.                 bar_format = "{l_bar}{bar}{r_bar}"
+629. 
+630.             full_bar = FormatReplace()
+631.             nobar = bar_format.format(bar=full_bar, **format_dict)
+632.             if not full_bar.format_called:
+633.                 return nobar  # no `{bar}`; nothing else to do
+634. 
+635.             # Formatting progress bar space available for bar's display
+636.             full_bar = Bar(frac,
+637.                            max(1, ncols - disp_len(nobar)) if ncols else 10,
+638.                            charset=Bar.ASCII if ascii is True else ascii or Bar.UTF,
+639.                            colour=colour)
+640.             if not _is_ascii(full_bar.charset) and _is_ascii(bar_format):
+641.                 bar_format = str(bar_format)
+642.             res = bar_format.format(bar=full_bar, **format_dict)
+643.             return disp_trim(res, ncols) if ncols else res
+644. 
+645.         elif bar_format:
+646.             # user-specified bar_format but no total
+647.             l_bar += '|'
+648.             format_dict.update(l_bar=l_bar, percentage=0)
+649.             full_bar = FormatReplace()
+650.             nobar = bar_format.format(bar=full_bar, **format_dict)
+651.             if not full_bar.format_called:
+652.                 return nobar
+653.             full_bar = Bar(0,
+654.                            max(1, ncols - disp_len(nobar)) if ncols else 10,
+655.                            charset=Bar.BLANK, colour=colour)
+656.             res = bar_format.format(bar=full_bar, **format_dict)
+657.             return disp_trim(res, ncols) if ncols else res
+658.         else:
+659.             # no total: no progressbar, ETA, just progress stats
+660.             return (f'{(prefix + ": ") if prefix else ""}'
+661.                     f'{n_fmt}{unit} [{elapsed_str}, {rate_fmt}{postfix}]')
+662. 
+663.     def __new__(cls, *_, **__):
+664.         instance = object.__new__(cls)
+665.         with cls.get_lock():  # also constructs lock if non-existent
+666.             cls._instances.add(instance)
+667.             # create monitoring thread
+668.             if cls.monitor_interval and (cls.monitor is None
+669.                                          or not cls.monitor.report()):
+670.                 try:
+671.                     cls.monitor = TMonitor(cls, cls.monitor_interval)
+672.                 except Exception as e:  # pragma: nocover
+673.                     warn("tqdm:disabling monitor support"
+674.                          " (monitor_interval = 0) due to:\n" + str(e),
+675.                          TqdmMonitorWarning, stacklevel=2)
+676.                     cls.monitor_interval = 0
+677.         return instance
+678. 
+679.     @classmethod
+680.     def _get_free_pos(cls, instance=None):
+681.         """Skips specified instance."""
+682.         positions = {abs(inst.pos) for inst in cls._instances
+683.                      if inst is not instance and hasattr(inst, "pos")}
+684.         return min(set(range(len(positions) + 1)).difference(positions))
+685. 
+686.     @classmethod
+687.     def _decr_instances(cls, instance):
+688.         """
+689.         Remove from list and reposition another unfixed bar
+690.         to fill the new gap.
+691. 
+692.         This means that by default (where all nested bars are unfixed),
+693.         order is not maintained but screen flicker/blank space is minimised.
+694.         (tqdm<=4.44.1 moved ALL subsequent unfixed bars up.)
+695.         """
+696.         with cls._lock:
+697.             try:
+698.                 cls._instances.remove(instance)
+699.             except KeyError:
+700.                 # if not instance.gui:  # pragma: no cover
+701.                 #     raise
+702.                 pass  # py2: maybe magically removed already
+703.             # else:
+704.             if not instance.gui:
+705.                 last = (instance.nrows or 20) - 1
+706.                 # find unfixed (`pos >= 0`) overflow (`pos >= nrows - 1`)
+707.                 instances = list(filter(
+708.                     lambda i: hasattr(i, "pos") and last <= i.pos,
+709.                     cls._instances))
+710.                 # set first found to current `pos`
+711.                 if instances:
+712.                     inst = min(instances, key=lambda i: i.pos)
+713.                     inst.clear(nolock=True)
+714.                     inst.pos = abs(instance.pos)
+715. 
+716.     @classmethod
+717.     def write(cls, s, file=None, end="\n", nolock=False):
+718.         """Print a message via tqdm (without overlap with bars).
+719. 
+720.         Avoids emitting a duplicate line ending when ``s`` already ends
+721.         with ``end``, preventing accidental double-newline output.
+722.         """
+723.         fp = file if file is not None else sys.stdout
+724.         with cls.external_write_mode(file=file, nolock=nolock):
+725.             # Write the message
+726.             fp.write(s)
+727.             # Skip duplicate ending when content is already terminated
+728.             if end and not s.endswith(end):
+729.                 fp.write(end)
+730. 
+731.     @classmethod
+732.     def _same_fileno(cls, fp1, fp2):
+733.         """Check if two file-like objects share the same OS file descriptor."""
+734.         try:
+735.             return fp1.fileno() == fp2.fileno()
+736.         except Exception:
+737.             return False
+738. 
+739.     @classmethod
+740.     @contextmanager
+741.     def external_write_mode(cls, file=None, nolock=False):
+742.         """
+743.         Disable tqdm within context and refresh tqdm when exits.
+744.         Useful when writing to standard output stream
+745.         """
+746.         fp = file if file is not None else sys.stdout
+747. 
+748.         try:
+749.             if not nolock:
+750.                 cls.get_lock().acquire()
+751.             # Clear all bars
+752.             inst_cleared = []
+753.             for inst in getattr(cls, '_instances', []):
+754.                 # Clear instance if in the target output file
+755.                 # or if both streams share the same OS file descriptor
+756.                 # (e.g., stdout and stderr connected to the same terminal)
+757.                 if hasattr(inst, "start_t") and (
+758.                         inst.fp == fp or cls._same_fileno(fp, inst.fp)):
+759.                     inst.clear(nolock=True)
+760.                     inst_cleared.append(inst)
+761.             yield
+762.             # Force refresh display of bars we cleared
+763.             for inst in inst_cleared:
+764.                 inst.refresh(nolock=True)
+765.         finally:
+766.             if not nolock:
+767.                 cls._lock.release()
+768. 
+769.     @classmethod
+770.     def set_lock(cls, lock):
+771.         """Set the global lock."""
+772.         cls._lock = lock
+773. 
+774.     @classmethod
+775.     def get_lock(cls):
+776.         """Get the global lock. Construct it if it does not exist."""
+777.         if not hasattr(cls, '_lock'):
+778.             cls._lock = TqdmDefaultWriteLock()
+779.         return cls._lock
+780.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Inspect local diff for std.py**
+
+$ git --no-pager diff -- tqdm/std.py | sed -n '1,220p'
+
+```
+
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "^import os$|os\\.",
+  "path": "/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+```
+No matches found.
+```
+
+
+---
+
+<sub>⏱️ 1m 13s</sub>
+
+### ✅ `bash`
+
+**Check sameopenfile behavior in container**
+
+$ docker exec bugbash-a0e9b1ff bash -lc 'python3 - <<"PY"
+import os, sys
+print(sys.stdout.fileno(), sys.stderr.fileno())
+try:
+    print("sameopenfile", os.path.sameopenfile(sys.stdout.fileno(), sys.stderr.fileno()))
+except Exception as e:
+    print(type(e).__name__, e)
+print("isatty", sys.stdout.isatty(), sys.stderr.isatty())
+PY'
+
+```
+1 2
+sameopenfile False
+isatty False False
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 1m 28s</sub>
+
+### 💬 Copilot
+
+The current logic is suspicious: it only clears bars when the output stream is the exact same object or has the exact same fd, which doesn’t cover the common `stdout` message + `stderr` bar case. I’m checking whether this came from a recent change before patching it.
+
+---
+
+<sub>⏱️ 1m 28s</sub>
+
+### ✅ `bash`
+
+**Inspect history around stream matching**
+
+$ git --no-pager log --oneline -S '_same_fileno' -- tqdm/std.py && echo '---' && git --no-pager blame -L 731,759 -- tqdm/std.py
+
+<details>
+<summary>32 lines</summary>
+
+```
+ca42ee9 Initial commit
+---
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 731)     @classmethod
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 732)     def _same_fileno(cls, fp1, fp2):
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 733)         """Check if two file-like objects share the same OS file descriptor."""
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 734)         try:
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 735)             return fp1.fileno() == fp2.fileno()
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 736)         except Exception:
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 737)             return False
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 738) 
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 739)     @classmethod
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 740)     @contextmanager
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 741)     def external_write_mode(cls, file=None, nolock=False):
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 742)         """
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 743)         Disable tqdm within context and refresh tqdm when exits.
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 744)         Useful when writing to standard output stream
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 745)         """
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 746)         fp = file if file is not None else sys.stdout
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 747) 
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 748)         try:
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 749)             if not nolock:
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 750)                 cls.get_lock().acquire()
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 751)             # Clear all bars
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 752)             inst_cleared = []
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 753)             for inst in getattr(cls, '_instances', []):
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 754)                 # Clear instance if in the target output file
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 755)                 # or if both streams share the same OS file descriptor
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 756)                 # (e.g., stdout and stderr connected to the same terminal)
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 757)                 if hasattr(inst, "start_t") and (
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 758)                         inst.fp == fp or cls._same_fileno(fp, inst.fp)):
+^ca42ee9 (Copilot CLI 2026-04-20 07:41:11 +0000 759)                     inst.clear(nolock=True)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 28s</sub>
+
+### ✅ `bash`
+
+**Probe sameopenfile semantics**
+
+$ python3 - <<'PY'
+import os, pty
+m1,s1 = pty.openpty()
+m2,s2 = pty.openpty()
+print('same tty pair sameopenfile', os.path.sameopenfile(s1, s1))
+try:
+    print('different ptys sameopenfile', os.path.sameopenfile(s1, s2))
+except Exception as e:
+    print(type(e).__name__, e)
+PY
+
+<details>
+<summary>9 lines</summary>
+
+```
+Error processing line 1 of /usr/lib/python3/dist-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 201, in addpackage
+    File "<string>", line 1, in <module>
+  ModuleNotFoundError: No module named '_distutils_hack'
+
+Remainder of file ignored
+same tty pair sameopenfile True
+different ptys sameopenfile False
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 40s</sub>
+
+### ✅ `bash`
+
+**Test reopened tty identity**
+
+$ python3 - <<'PY'
+import os, pty
+m,s = pty.openpty()
+path = os.ttyname(s)
+a = os.open(path, os.O_RDWR)
+b = os.open(path, os.O_RDWR)
+print('path', path)
+print('sameopenfile(reopened tty)', os.path.sameopenfile(a, b))
+print('fileno equal', a == b)
+os.close(a); os.close(b); os.close(m); os.close(s)
+PY
+
+<details>
+<summary>10 lines</summary>
+
+```
+Error processing line 1 of /usr/lib/python3/dist-packages/distutils-precedence.pth:
+
+  Traceback (most recent call last):
+    File "<frozen site>", line 201, in addpackage
+    File "<string>", line 1, in <module>
+  ModuleNotFoundError: No module named '_distutils_hack'
+
+Remainder of file ignored
+path /dev/pts/1
+sameopenfile(reopened tty) True
+fileno equal False
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 48s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the regression shape: the stream-matching helper uses fd equality, but `stdout` and `stderr` on the same terminal are different fds. I’m running the existing write test once before changing the matcher.
+
+---
+
+<sub>⏱️ 1m 49s</sub>
+
+### ✅ `bash`
+
+**Run baseline targeted test**
+
+$ docker exec bugbash-a0e9b1ff bash -lc 'cd /repo && python3 -m pytest tests/tests_tqdm.py::test_write -xvs'
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: nbval-0.11.0, timeout-2.4.0, asyncio-0.24.0, cov-5.0.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=strict, default_loop_scope=function
+collecting ... collected 1 item
+
+tests/tests_tqdm.py::test_write FAILED
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 10s</sub>
+
+### 💬 Copilot
+
+I’ve got the fix scoped to one file: switch the stream comparison from “same fd number” to “same underlying open file,” which is what preserves the old stdout/stderr-on-one-terminal behavior.
+
+---
+
+<sub>⏱️ 2m 10s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py\n@@\n-\"\"\"\n-Customisable progressbar decorator for iterators.\n-Includes a default `range` iterator printing to `stderr`.\n-\n-Usage:\n->>> from tqdm import trange, tqdm\n->>> for i in trange(10):\n-...     ...\n-\"\"\"\n-import sys\n+\"\"\"\n+Customisable progressbar decorator for iterators.\n+Includes a default `range` iterator printing to `stderr`.\n+\n+Usage:\n+>>> from tqdm import trange, tqdm\n+>>> for i in trange(10):\n+...     ...\n+\"\"\"\n+import os\n+import sys\n@@\n-    def _same_fileno(cls, fp1, fp2):\n-        \"\"\"Check if two file-like objects share the same OS file descriptor.\"\"\"\n+    def _same_file(cls, fp1, fp2):\n+        \"\"\"Check if two file-like objects share the same underlying output.\"\"\"\n         try:\n-            return fp1.fileno() == fp2.fileno()\n+            return os.path.sameopenfile(fp1.fileno(), fp2.fileno())\n         except Exception:\n-            return False\n+            try:\n+                return fp1.fileno() == fp2.fileno()\n+            except Exception:\n+                return False\n@@\n-                # Clear instance if in the target output file\n-                # or if both streams share the same OS file descriptor\n-                # (e.g., stdout and stderr connected to the same terminal)\n+                # Clear instance if in the target output file\n+                # or if both streams resolve to the same underlying file\n+                # (e.g., stdout and stderr connected to the same terminal)\n                 if hasattr(inst, \"start_t\") and (\n-                        inst.fp == fp or cls._same_fileno(fp, inst.fp)):\n+                        inst.fp == fp or cls._same_file(fp, inst.fp)):\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py
+```
+
+
+---
+
+<sub>⏱️ 2m 16s</sub>
+
+### ✅ `bash`
+
+**Run targeted write test**
+
+$ docker exec bugbash-a0e9b1ff bash -lc 'cd /repo && python3 -m pytest tests/tests_tqdm.py::test_write -xvs'
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: nbval-0.11.0, timeout-2.4.0, asyncio-0.24.0, cov-5.0.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=strict, default_loop_scope=function
+collecting ... collected 1 item
+
+tests/tests_tqdm.py::test_write FAILED
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 25s</sub>
+
+### 💬 Copilot
+
+The matcher change wasn’t enough on its own. I’m pulling the exact failing assertion now so I can line the fix up with the real regression instead of guessing.
+
+---
+
+<sub>⏱️ 2m 26s</sub>
+
+### ✅ `bash`
+
+**Capture failing test details**
+
+$ docker exec bugbash-a0e9b1ff bash -lc 'cd /repo && python3 -m pytest tests/tests_tqdm.py::test_write -vv > /tmp/test_write.log 2>&1; status=$?; tail -n 120 /tmp/test_write.log; exit $status'
+
+<details>
+<summary>27 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: nbval-0.11.0, timeout-2.4.0, asyncio-0.24.0, cov-5.0.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=strict, default_loop_scope=function
+collecting ... collected 1 item
+
+tests/tests_tqdm.py::test_write FAILED                                   [100%]
+
+=================================== FAILURES ===================================
+__________________________________ test_write __________________________________
+tests/tests_tqdm.py:1553: in test_write
+    pos_line_diff(after_err_res, exres)
+tests/tests_tqdm.py:77: in pos_line_diff
+    raise AssertionError(
+E   AssertionError: Got => Expected
+E   None => '\r               '
+E   None => '\r\rpos0 bar:  10%|'
+============================== slowest durations ===============================
+0.00s call     tests/tests_tqdm.py::test_write
+0.00s setup    tests/tests_tqdm.py::test_write
+0.00s teardown tests/tests_tqdm.py::test_write
+============================== 1 failed in 0.11s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 25s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tests/tests_tqdm.py.**
+
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tests/tests_tqdm.py (lines 1480-1565)
+
+<details>
+<summary>86 lines</summary>
+
+```
+1480.     s = "Hello world"
+1481.     with closing(StringIO()) as our_file:
+1482.         # Change format to keep only left part w/o bar and it/s rate
+1483.         t1 = tqdm(total=10, file=our_file, desc='pos0 bar',
+1484.                   bar_format='{l_bar}', mininterval=0, miniters=1)
+1485.         t2 = trange(10, file=our_file, desc='pos1 bar', bar_format='{l_bar}',
+1486.                     mininterval=0, miniters=1)
+1487.         t3 = tqdm(total=10, file=our_file, desc='pos2 bar',
+1488.                   bar_format='{l_bar}', mininterval=0, miniters=1)
+1489.         t1.update()
+1490.         t2.update()
+1491.         t3.update()
+1492.         before = our_file.getvalue()
+1493. 
+1494.         # Write msg and see if bars are correctly redrawn below the msg
+1495.         t1.write(s, file=our_file)  # call as an instance method
+1496.         tqdm.write(s, file=our_file)  # call as a class method
+1497.         after = our_file.getvalue()
+1498. 
+1499.         t1.close()
+1500.         t2.close()
+1501.         t3.close()
+1502. 
+1503.         before_squashed = squash_ctrlchars(before)
+1504.         after_squashed = squash_ctrlchars(after)
+1505. 
+1506.         assert after_squashed == [s, s] + before_squashed
+1507. 
+1508.     # Check that no bar clearing if different file
+1509.     with closing(StringIO()) as our_file_bar:
+1510.         with closing(StringIO()) as our_file_write:
+1511.             t1 = tqdm(total=10, file=our_file_bar, desc='pos0 bar',
+1512.                       bar_format='{l_bar}', mininterval=0, miniters=1)
+1513. 
+1514.             t1.update()
+1515.             before_bar = our_file_bar.getvalue()
+1516. 
+1517.             tqdm.write(s, file=our_file_write)
+1518. 
+1519.             after_bar = our_file_bar.getvalue()
+1520.             t1.close()
+1521. 
+1522.             assert before_bar == after_bar
+1523. 
+1524.     # Test stdout/stderr anti-mixup strategy
+1525.     # Backup stdout/stderr
+1526.     stde = sys.stderr
+1527.     stdo = sys.stdout
+1528.     # Mock stdout/stderr
+1529.     with closing(StringIO()) as our_stderr:
+1530.         with closing(StringIO()) as our_stdout:
+1531.             sys.stderr = our_stderr
+1532.             sys.stdout = our_stdout
+1533.             t1 = tqdm(total=10, file=sys.stderr, desc='pos0 bar',
+1534.                       bar_format='{l_bar}', mininterval=0, miniters=1)
+1535. 
+1536.             t1.update()
+1537.             before_err = sys.stderr.getvalue()
+1538.             before_out = sys.stdout.getvalue()
+1539. 
+1540.             tqdm.write(s, file=sys.stdout)
+1541.             after_err = sys.stderr.getvalue()
+1542.             after_out = sys.stdout.getvalue()
+1543. 
+1544.             t1.close()
+1545. 
+1546.             assert before_err == '\rpos0 bar:   0%|\rpos0 bar:  10%|'
+1547.             assert before_out == ''
+1548.             after_err_res = [m[0] for m in RE_pos.findall(after_err)]
+1549.             exres = ['\rpos0 bar:   0%|',
+1550.                      '\rpos0 bar:  10%|',
+1551.                      '\r               ',
+1552.                      '\r\rpos0 bar:  10%|']
+1553.             pos_line_diff(after_err_res, exres)
+1554.             assert after_out == s + '\n'
+1555.     # Restore stdout and stderr
+1556.     sys.stderr = stde
+1557.     sys.stdout = stdo
+1558. 
+1559. 
+1560. def test_len():
+1561.     """Test advance len (numpy array shape)"""
+1562.     np = importorskip('numpy')
+1563.     with closing(StringIO()) as f:
+1564.         with tqdm(np.zeros((3, 4)), file=f) as t:
+1565.             assert len(t) == 3
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 41s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py.**
+
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py (lines 960-1005)
+
+<details>
+<summary>46 lines</summary>
+
+```
+960.         GroupBy.progress_aggregate = inner_generator('aggregate')
+961.         GroupBy.progress_transform = inner_generator('transform')
+962. 
+963.         if Rolling is not None and Expanding is not None:
+964.             Rolling.progress_apply = inner_generator()
+965.             Expanding.progress_apply = inner_generator()
+966.         elif _Rolling_and_Expanding is not None:
+967.             _Rolling_and_Expanding.progress_apply = inner_generator()
+968. 
+969.     # override defaults via env vars
+970.     @envwrap("TQDM_", is_method=True, types={'total': float, 'ncols': int, 'miniters': float,
+971.                                              'position': int, 'nrows': int})
+972.     def __init__(self, iterable=None, desc=None, total=None, leave=True, file=None,
+973.                  ncols=None, mininterval=0.1, maxinterval=10.0, miniters=None,
+974.                  ascii=None, disable=False, unit='it', unit_scale=False,
+975.                  dynamic_ncols=False, smoothing=0.3, bar_format=None, initial=0,
+976.                  position=None, postfix=None, unit_divisor=1000, write_bytes=False,
+977.                  lock_args=None, nrows=None, colour=None, delay=0.0, gui=False,
+978.                  **kwargs):
+979.         """see tqdm.tqdm for arguments"""
+980.         if file is None:
+981.             file = sys.stderr
+982. 
+983.         if write_bytes:
+984.             # Despite coercing unicode into bytes, py2 sys.std* streams
+985.             # should have bytes written to them.
+986.             file = SimpleTextIOWrapper(
+987.                 file, encoding=getattr(file, 'encoding', None) or 'utf-8')
+988. 
+989.         file = DisableOnWriteError(file, tqdm_instance=self)
+990. 
+991.         if disable is None and hasattr(file, "isatty") and not file.isatty():
+992.             disable = True
+993. 
+994.         if total is None and iterable is not None:
+995.             try:
+996.                 total = len(iterable)
+997.             except (TypeError, AttributeError):
+998.                 total = None
+999.         if total == float("inf"):
+1000.             # Infinite iterations, behave same as unknown
+1001.             total = None
+1002. 
+1003.         if disable:
+1004.             self.iterable = iterable
+1005.             self.disable = disable
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 41s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "__eq__\\(self, other\\)",
+  "path": "/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm",
+  "output_mode": "content",
+  "glob": "**/*.py",
+  "-n": true,
+  "-C": 2,
+  "head_limit": 50
+}
+```
+
+</details>
+
+<details>
+<summary>17 lines</summary>
+
+```
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-123-        return (self < other) or (self == other)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-124-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py:125:    def __eq__(self, other):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-126-        return self._comparable == other._comparable
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-127-
+--
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-177-        return self._wrapped.write(s.encode(self.wrapper_getattr('encoding')))
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-178-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py:179:    def __eq__(self, other):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-180-        return self._wrapped == getattr(other, '_wrapped', other)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-181-
+--
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-220-                'flush', self.disable_on_exception(tqdm_instance, wrapped.flush))
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-221-
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py:222:    def __eq__(self, other):
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-223-        return self._wrapped == getattr(other, '_wrapped', other)
+/tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/utils.py-224-
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 49s</sub>
+
+### 💬 Copilot
+
+The failing contract is clearer now: tqdm intentionally treats `sys.stdout` and `sys.stderr` as a coupled terminal pair, even when they’re distinct objects. I’m restoring that behavior while keeping the broader same-file check.
+
+---
+
+<sub>⏱️ 2m 49s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py\n@@\n     @classmethod\n     def _same_file(cls, fp1, fp2):\n-        \"\"\"Check if two file-like objects share the same underlying output.\"\"\"\n+        \"\"\"Check if two file-like objects share the same display output.\"\"\"\n+        if fp1 in (sys.stdout, sys.stderr) and fp2 in (sys.stdout, sys.stderr):\n+            return True\n         try:\n             return os.path.sameopenfile(fp1.fileno(), fp2.fileno())\n         except Exception:\n             try:\n                 return fp1.fileno() == fp2.fileno()\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo/tqdm/std.py
+```
+
+
+---
+
+<sub>⏱️ 2m 56s</sub>
+
+### ✅ `bash`
+
+**Re-run targeted write test**
+
+$ docker exec bugbash-a0e9b1ff bash -lc 'cd /repo && python3 -m pytest tests/tests_tqdm.py::test_write -xvs'
+
+<details>
+<summary>18 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: nbval-0.11.0, timeout-2.4.0, asyncio-0.24.0, cov-5.0.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=strict, default_loop_scope=function
+collecting ... collected 1 item
+
+tests/tests_tqdm.py::test_write PASSED
+
+============================== slowest durations ===============================
+0.00s call     tests/tests_tqdm.py::test_write
+0.00s setup    tests/tests_tqdm.py::test_write
+0.00s teardown tests/tests_tqdm.py::test_write
+============================== 1 passed in 0.05s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 2s</sub>
+
+### 💬 Copilot
+
+The targeted regression is fixed. I’m running the surrounding tqdm test module now to make sure the stream-matching change didn’t disturb adjacent behavior.
+
+---
+
+<sub>⏱️ 3m 4s</sub>
+
+### ✅ `bash`
+
+**Run tqdm test module**
+
+$ docker exec bugbash-a0e9b1ff bash -lc 'cd /repo && python3 -m pytest tests/tests_tqdm.py -x'
+
+<details>
+<summary>88 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.8.20, pytest-8.3.5, pluggy-1.5.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: nbval-0.11.0, timeout-2.4.0, asyncio-0.24.0, cov-5.0.0
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+asyncio: mode=strict, default_loop_scope=function
+collecting ... collected 71 items
+
+tests/tests_tqdm.py::test_format_interval PASSED                         [  1%]
+tests/tests_tqdm.py::test_format_num PASSED                              [  2%]
+tests/tests_tqdm.py::test_format_meter PASSED                            [  4%]
+tests/tests_tqdm.py::test_ansi_escape_codes PASSED                       [  5%]
+tests/tests_tqdm.py::test_si_format PASSED                               [  7%]
+tests/tests_tqdm.py::test_bar_formatspec PASSED                          [  8%]
+tests/tests_tqdm.py::test_all_defaults PASSED                            [  9%]
+tests/tests_tqdm.py::test_native_string_io_for_default_file PASSED       [ 11%]
+tests/tests_tqdm.py::test_unicode_string_io_for_specified_file PASSED    [ 12%]
+tests/tests_tqdm.py::test_write_bytes PASSED                             [ 14%]
+tests/tests_tqdm.py::test_iterate_over_csv_rows PASSED                   [ 15%]
+tests/tests_tqdm.py::test_file_output PASSED                             [ 16%]
+tests/tests_tqdm.py::test_leave_option PASSED                            [ 18%]
+tests/tests_tqdm.py::test_trange PASSED                                  [ 19%]
+tests/tests_tqdm.py::test_min_interval PASSED                            [ 21%]
+tests/tests_tqdm.py::test_max_interval PASSED                            [ 22%]
+tests/tests_tqdm.py::test_delay PASSED                                   [ 23%]
+tests/tests_tqdm.py::test_min_iters PASSED                               [ 25%]
+tests/tests_tqdm.py::test_dynamic_min_iters PASSED                       [ 26%]
+tests/tests_tqdm.py::test_big_min_interval PASSED                        [ 28%]
+tests/tests_tqdm.py::test_smoothed_dynamic_min_iters PASSED              [ 29%]
+tests/tests_tqdm.py::test_smoothed_dynamic_min_iters_with_min_interval PASSED [ 30%]
+tests/tests_tqdm.py::test_rlock_creation PASSED                          [ 32%]
+tests/tests_tqdm.py::test_disable PASSED                                 [ 33%]
+tests/tests_tqdm.py::test_infinite_total PASSED                          [ 35%]
+tests/tests_tqdm.py::test_nototal PASSED                                 [ 36%]
+tests/tests_tqdm.py::test_unit PASSED                                    [ 38%]
+tests/tests_tqdm.py::test_ascii PASSED                                   [ 39%]
+tests/tests_tqdm.py::test_update PASSED                                  [ 40%]
+tests/tests_tqdm.py::test_close PASSED                                   [ 42%]
+tests/tests_tqdm.py::test_ema PASSED                                     [ 43%]
+tests/tests_tqdm.py::test_smoothing PASSED                               [ 45%]
+tests/tests_tqdm.py::test_deprecated_nested PASSED                       [ 46%]
+tests/tests_tqdm.py::test_bar_format PASSED                              [ 47%]
+tests/tests_tqdm.py::test_custom_format PASSED                           [ 49%]
+tests/tests_tqdm.py::test_eta PASSED                                     [ 50%]
+tests/tests_tqdm.py::test_unpause PASSED                                 [ 52%]
+tests/tests_tqdm.py::test_disabled_unpause PASSED                        [ 53%]
+tests/tests_tqdm.py::test_reset PASSED                                   [ 54%]
+tests/tests_tqdm.py::test_disabled_reset PASSED                          [ 56%]
+tests/tests_tqdm.py::test_position PASSED                                [ 57%]
+tests/tests_tqdm.py::test_set_description PASSED                         [ 59%]
+tests/tests_tqdm.py::test_deprecated_gui PASSED                          [ 60%]
+tests/tests_tqdm.py::test_cmp PASSED                                     [ 61%]
+tests/tests_tqdm.py::test_repr PASSED                                    [ 63%]
+tests/tests_tqdm.py::test_clear PASSED                                   [ 64%]
+tests/tests_tqdm.py::test_clear_disabled PASSED                          [ 66%]
+tests/tests_tqdm.py::test_refresh PASSED                                 [ 67%]
+tests/tests_tqdm.py::test_disabled_repr PASSED                           [ 69%]
+tests/tests_tqdm.py::test_disabled_refresh PASSED                        [ 70%]
+tests/tests_tqdm.py::test_write PASSED                                   [ 71%]
+tests/tests_tqdm.py::test_len PASSED                                     [ 73%]
+tests/tests_tqdm.py::test_autodisable_disable PASSED                     [ 74%]
+tests/tests_tqdm.py::test_autodisable_enable PASSED                      [ 76%]
+tests/tests_tqdm.py::test_deprecation_exception PASSED                   [ 77%]
+tests/tests_tqdm.py::test_postfix PASSED                                 [ 78%]
+tests/tests_tqdm.py::test_postfix_direct PASSED                          [ 80%]
+tests/tests_tqdm.py::test_file_redirection PASSED                        [ 81%]
+tests/tests_tqdm.py::test_external_write PASSED                          [ 83%]
+tests/tests_tqdm.py::test_unit_scale PASSED                              [ 84%]
+tests/tests_tqdm.py::test_threading PASSED                               [ 85%]
+tests/tests_tqdm.py::test_bool PASSED                                    [ 87%]
+tests/tests_tqdm.py::test_auto PASSED                                    [ 88%]
+tests/tests_tqdm.py::test_wrapattr PASSED                                [ 90%]
+tests/tests_tqdm.py::test_float_progress PASSED                          [ 91%]
+tests/tests_tqdm.py::test_screen_shape PASSED                            [ 92%]
+tests/tests_tqdm.py::test_initial PASSED                                 [ 94%]
+tests/tests_tqdm.py::test_colour PASSED                                  [ 95%]
+tests/tests_tqdm.py::test_closed PASSED                                  [ 97%]
+tests/tests_tqdm.py::test_reversed PASSED                                [ 98%]
+tests/tests_tqdm.py::test_contains PASSED                                [100%]
+
+============================== slowest durations ===============================
+0.21s call     tests/tests_tqdm.py::test_rlock_creation
+0.11s call     tests/tests_tqdm.py::test_len
+
+(211 durations < 0.1s hidden.  Use -vv to show these durations.)
+============================== 71 passed in 0.52s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 19s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_gpt-5.4_stc3ij85/repo && git --no-pager diff -- tqdm/std.py
+
+<details>
+<summary>46 lines</summary>
+
+```diff
+diff --git a/tqdm/std.py b/tqdm/std.py
+index c67e67d..7b391da 100644
+--- a/tqdm/std.py
++++ b/tqdm/std.py
+@@ -7,6 +7,7 @@ Usage:
+ >>> for i in trange(10):
+ ...     ...
+ """
++import os
+ import sys
+ from collections import OrderedDict, defaultdict
+ from contextlib import contextmanager
+@@ -729,12 +730,17 @@ class tqdm(Comparable):
+                 fp.write(end)
+ 
+     @classmethod
+-    def _same_fileno(cls, fp1, fp2):
+-        """Check if two file-like objects share the same OS file descriptor."""
++    def _same_file(cls, fp1, fp2):
++        """Check if two file-like objects share the same display output."""
++        if fp1 in (sys.stdout, sys.stderr) and fp2 in (sys.stdout, sys.stderr):
++            return True
+         try:
+-            return fp1.fileno() == fp2.fileno()
++            return os.path.sameopenfile(fp1.fileno(), fp2.fileno())
+         except Exception:
+-            return False
++            try:
++                return fp1.fileno() == fp2.fileno()
++            except Exception:
++                return False
+ 
+     @classmethod
+     @contextmanager
+@@ -752,10 +758,10 @@ class tqdm(Comparable):
+             inst_cleared = []
+             for inst in getattr(cls, '_instances', []):
+                 # Clear instance if in the target output file
+-                # or if both streams share the same OS file descriptor
++                # or if both streams resolve to the same underlying file
+                 # (e.g., stdout and stderr connected to the same terminal)
+                 if hasattr(inst, "start_t") and (
+-                        inst.fp == fp or cls._same_fileno(fp, inst.fp)):
++                        inst.fp == fp or cls._same_file(fp, inst.fp)):
+                     inst.clear(nolock=True)
+                     inst_cleared.append(inst)
+             yield
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 3m 28s</sub>
+
+### 💬 Copilot
+
+Fixed the garbled write behavior in `tqdm/std.py` by restoring tqdm’s coupling between `sys.stdout` and `sys.stderr` during `external_write_mode()`. The regression was that bars were only cleared when the write target matched by exact file object or identical fd number, which misses the common “bar on stderr, message on stdout” terminal case.
+
+The patch now:
+- treats `sys.stdout`/`sys.stderr` as sharing the same display surface,
+- uses `os.path.sameopenfile()` for other file-like streams,
+- keeps the fd-equality fallback for cases where that check is unavailable.
+
+`tests/tests_tqdm.py::test_write` now passes, and the full `tests/tests_tqdm.py` module passes as well.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
