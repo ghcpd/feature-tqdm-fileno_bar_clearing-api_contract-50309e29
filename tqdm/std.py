@@ -7,6 +7,7 @@ Usage:
 >>> for i in trange(10):
 ...     ...
 """
+import os
 import sys
 from collections import OrderedDict, defaultdict
 from contextlib import contextmanager
@@ -729,12 +730,17 @@ class tqdm(Comparable):
                 fp.write(end)
 
     @classmethod
-    def _same_fileno(cls, fp1, fp2):
-        """Check if two file-like objects share the same OS file descriptor."""
+    def _same_file(cls, fp1, fp2):
+        """Check if two file-like objects share the same display output."""
+        if fp1 in (sys.stdout, sys.stderr) and fp2 in (sys.stdout, sys.stderr):
+            return True
         try:
-            return fp1.fileno() == fp2.fileno()
+            return os.path.sameopenfile(fp1.fileno(), fp2.fileno())
         except Exception:
-            return False
+            try:
+                return fp1.fileno() == fp2.fileno()
+            except Exception:
+                return False
 
     @classmethod
     @contextmanager
@@ -752,10 +758,10 @@ class tqdm(Comparable):
             inst_cleared = []
             for inst in getattr(cls, '_instances', []):
                 # Clear instance if in the target output file
-                # or if both streams share the same OS file descriptor
+                # or if both streams resolve to the same underlying file
                 # (e.g., stdout and stderr connected to the same terminal)
                 if hasattr(inst, "start_t") and (
-                        inst.fp == fp or cls._same_fileno(fp, inst.fp)):
+                        inst.fp == fp or cls._same_file(fp, inst.fp)):
                     inst.clear(nolock=True)
                     inst_cleared.append(inst)
             yield
