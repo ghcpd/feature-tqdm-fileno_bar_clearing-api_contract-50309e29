@@ -715,26 +715,12 @@ class tqdm(Comparable):
 
     @classmethod
     def write(cls, s, file=None, end="\n", nolock=False):
-        """Print a message via tqdm (without overlap with bars).
-
-        Avoids emitting a duplicate line ending when ``s`` already ends
-        with ``end``, preventing accidental double-newline output.
-        """
+        """Print a message via tqdm (without overlap with bars)."""
         fp = file if file is not None else sys.stdout
         with cls.external_write_mode(file=file, nolock=nolock):
             # Write the message
             fp.write(s)
-            # Skip duplicate ending when content is already terminated
-            if end and not s.endswith(end):
-                fp.write(end)
-
-    @classmethod
-    def _same_fileno(cls, fp1, fp2):
-        """Check if two file-like objects share the same OS file descriptor."""
-        try:
-            return fp1.fileno() == fp2.fileno()
-        except Exception:
-            return False
+            fp.write(end)
 
     @classmethod
     @contextmanager
@@ -752,10 +738,10 @@ class tqdm(Comparable):
             inst_cleared = []
             for inst in getattr(cls, '_instances', []):
                 # Clear instance if in the target output file
-                # or if both streams share the same OS file descriptor
-                # (e.g., stdout and stderr connected to the same terminal)
-                if hasattr(inst, "start_t") and (
-                        inst.fp == fp or cls._same_fileno(fp, inst.fp)):
+                # or if write output + tqdm output are both either
+                # sys.stdout or sys.stderr (because both are mixed in terminal)
+                if hasattr(inst, "start_t") and (inst.fp == fp or all(
+                        f in (sys.stdout, sys.stderr) for f in (fp, inst.fp))):
                     inst.clear(nolock=True)
                     inst_cleared.append(inst)
             yield
