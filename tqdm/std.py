@@ -7,6 +7,7 @@ Usage:
 >>> for i in trange(10):
 ...     ...
 """
+import os
 import sys
 from collections import OrderedDict, defaultdict
 from contextlib import contextmanager
@@ -730,11 +731,17 @@ class tqdm(Comparable):
 
     @classmethod
     def _same_fileno(cls, fp1, fp2):
-        """Check if two file-like objects share the same OS file descriptor."""
+        """Check if two file-like objects point to the same terminal."""
         try:
-            return fp1.fileno() == fp2.fileno()
+            f1 = fp1.fileno()
+            f2 = fp2.fileno()
+            return f1 == f2 or (os.isatty(f1) and os.isatty(f2))
         except Exception:
-            return False
+            # Unwrap any ObjectWrapper layers to get the raw stream
+            raw1 = getattr(fp1, '_wrapped', fp1)
+            raw2 = getattr(fp2, '_wrapped', fp2)
+            return (raw1 is sys.stdout and raw2 is sys.stderr) or \
+                   (raw1 is sys.stderr and raw2 is sys.stdout)
 
     @classmethod
     @contextmanager
