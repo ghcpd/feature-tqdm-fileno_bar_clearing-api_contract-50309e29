@@ -1,0 +1,50 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tqdm/tqdm
+- Local repo: /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_claude-sonnet-4.6_lq_xkcaa/repo  (read & edit files here)
+- Docker container: bugbash-be9ef2f6  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Progress bar text gets jumbled when printing messages alongside the bar
+
+After upgrading tqdm to the latest version, I'm seeing garbled output when I print messages while a progress bar is running. The progress bar text is no longer being properly cleared and redrawn — instead, the printed text just gets mashed together with the bar on the same line.
+
+Previously this worked fine. I'd have a progress bar tracking some long-running work, and periodically I'd print status messages. The bar would momentarily disappear, the message would appear cleanly, and then the bar would redraw below it. Now the bar just stays put and the message text collides with it visually.
+
+This seems to happen specifically when my progress bar is writing to stderr and I'm printing messages to stdout (which is the typical setup in my pipeline). If I force both to the same stream it kind of works, but that's not how I've been using it and it used to be fine.
+
+I noticed this after updating a few packages in my environment so it's possible some dependency changed something? I'm on Python 3.8 on Linux. Maybe it's something to do with how the terminal is being detected? Like maybe tqdm thinks it's not in a real terminal anymore and skips redrawing? I'm running this in a normal terminal emulator (gnome-terminal), nothing fancy.
+
+The downstream impact is that the logs from my data processing pipeline are now unreadable — bar fragments mixed in with my status messages. My users are complaining the output looks broken.
+
+Would appreciate any pointers. Happy to provide more details about my environment if that helps narrow it down.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-be9ef2f6 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_claude-sonnet-4.6_lq_xkcaa/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-be9ef2f6 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_write -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_claude-sonnet-4.6_lq_xkcaa/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_claude-sonnet-4.6_lq_xkcaa/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-be9ef2f6 bash -c "cd /repo && python3 -m pytest tests/tests_tqdm.py::test_write -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-tqdm-fileno_bar_clearing-api_contract-50309e29_claude-sonnet-4.6_lq_xkcaa/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
